@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import models
 from .database import engine
-from .routers import requests, simulate
+from .routers import requests, simulate, sync
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -19,3 +19,4 @@ app.add_middleware(
 
 app.include_router(simulate.router)
 app.include_router(requests.router)
+app.include_router(sync.router)
