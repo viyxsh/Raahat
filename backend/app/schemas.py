@@ -83,3 +83,58 @@ class SyncResult(BaseModel):
     accepted: list[int] = []
     duplicates: list[str] = []
     rejected: list[RejectedAction] = []
+
+
+# ---- volunteers and assignments --------------------------------------------
+
+AssignmentStatus = Literal["pending", "accepted", "done", "cancelled"]
+
+
+class VolunteerCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    phone: str = Field(min_length=5, max_length=20)
+    skills: str = Field(default="", max_length=200)
+
+
+class VolunteerOut(BaseModel):
+    id: int
+    name: str
+    phone: str
+    skills: str
+
+    model_config = {"from_attributes": True}
+
+
+class AssignmentCreate(BaseModel):
+    ticket_id: int
+    volunteer_id: int
+
+
+class AssignmentOut(BaseModel):
+    id: int
+    ticket_id: int
+    volunteer_id: int
+    status: AssignmentStatus
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class AssignmentUpdate(BaseModel):
+    status: AssignmentStatus
+
+
+class TaskOut(BaseModel):
+    """One row of a volunteer's task list: the assignment plus the ticket
+    they are acting on."""
+    assignment_id: int
+    assignment_status: AssignmentStatus
+    ticket_id: int
+    text: str
+    ticket_status: TicketStatus
+    category: Category | None
+    urgency: Urgency | None
+    lat: float
+    lng: float
+
+    model_config = {"from_attributes": True}
