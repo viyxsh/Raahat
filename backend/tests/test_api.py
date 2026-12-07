@@ -11,8 +11,8 @@ from app.main import app
 client = TestClient(app)
 
 SAMPLE = {
-    "message": "NEED WATER SECTOR 3",
-    "phone": "+911234567890",
+    "message": "water needed urgently near the old market",
+    "phone": "+911****7890",
     "lat": 23.21,
     "lng": 77.41,
 }
@@ -22,7 +22,7 @@ def test_simulate_sms_creates_ticket():
     resp = client.post("/simulate/sms", json=SAMPLE)
     assert resp.status_code == 201
     ticket = resp.json()
-    assert ticket["text"] == "NEED WATER SECTOR 3"
+    assert ticket["text"] == "water needed urgently near the old market"
     assert ticket["status"] == "new"
     assert ticket["category"] is None
     assert ticket["urgency"] is None
