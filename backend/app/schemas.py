@@ -14,8 +14,10 @@ STATUS_ORDER = {"new": 0, "flagged": 1, "verified": 2, "assigned": 3}
 class TicketCreate(BaseModel):
     message: str = Field(min_length=1, max_length=500)
     phone: str = Field(min_length=5, max_length=20)
-    lat: float = Field(ge=-90, le=90)
-    lng: float = Field(ge=-180, le=180)
+    # SMS carries no GPS: on the SMS path the sector lookup fills these in,
+    # so they are optional here and required after location resolution.
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
     # optional: the offline client names its submission so a retry after a
     # dropped connection cannot create a second ticket. Omitted on the SMS
     # gateway path, where the server generates one.
@@ -41,8 +43,8 @@ class TicketOut(BaseModel):
     id: int
     text: str
     phone: str
-    lat: float
-    lng: float
+    lat: float | None
+    lng: float | None
     category: Category | None
     urgency: Urgency | None
     status: TicketStatus

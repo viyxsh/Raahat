@@ -46,6 +46,14 @@ def _sync_create(action, db: Session, result: SyncResult) -> None:
             RejectedAction(client_id=action.client_id, reason=e.errors()[0]["msg"])
         )
         return
+    if fields.lat is None or fields.lng is None:
+        # the offline apps have GPS, so the sync path requires coordinates
+        result.rejected.append(
+            RejectedAction(
+                client_id=action.client_id, reason="location missing: lat and lng required"
+            )
+        )
+        return
     # already applied on an earlier attempt -> acknowledge without side effects
     existing = db.query(Ticket).filter(Ticket.client_id == action.client_id).first()
     if existing is not None:
